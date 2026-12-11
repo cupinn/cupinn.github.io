@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cupinn · Phiếu cupping mô tả</title>
+<meta name="description" content="Phiếu cupping mô tả theo SCA CVA. Chỉ mô tả cường độ, không chấm hay – dở.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+<style>
+:root{
+  --bg:#f6f1ea; --card:#fff; --ink:#2b211b; --muted:#7a6a5e; --line:#e4d9cc;
+  --brand:#3b2a20; --accent:#b07a4f; --accent-soft:#f1e3d4; --ok:#2f7d4f; --warn:#b3261e; --warn-soft:#fbe4e2;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:10px 16px calc(10px) 16px}
+header .row{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.3px;flex:1}
+header nav{display:flex;gap:4px}
+header nav a{color:#fff;opacity:.75;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:999px}
+header nav a.on{opacity:1;background:rgba(255,255,255,.16)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 4px}
+.card h3{font-size:15px;margin:0 0 10px}
+.hint{color:var(--muted);font-size:13px;margin:2px 0 10px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdfa}
+textarea{min-height:76px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--accent-soft);color:var(--brand)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px 6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;position:relative}
+.tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;background:#d6c7b8;vertical-align:middle}
+.tab .dot.part{background:var(--accent)}
+.tab .dot.done{background:var(--ok)}
+.tab.on .dot{box-shadow:0 0 0 2px var(--brand)}
+.sample-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sample-head .code{font-size:13px;color:var(--muted)}
+.attr{padding:10px 0;border-top:1px solid var(--line)}
+.attr:first-of-type{border-top:0}
+.attr .name{font-weight:600;font-size:15px}
+.attr .sub{font-size:12px;color:var(--muted)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.scale button{border:1px solid var(--line);background:#fffdfa;border-radius:10px;padding:10px 0;font-weight:700;cursor:pointer}
+.scale button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.scale-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1px solid var(--line);background:#fffdfa;border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer}
+.chip small{color:var(--muted)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--brand);font-weight:600}
+.chip.on small{color:var(--brand)}
+.chip.bad.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.counter{font-size:12px;color:var(--muted);font-weight:600}
+.counter.err{color:var(--warn)}
+.sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(246,241,234,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.sticky-bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px}
+.sticky-bar .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12px;color:var(--muted);font-weight:600}
+.tbl-wrap{overflow-x:auto;margin:0 -4px}
+.heat{border-radius:6px;padding:4px 6px;display:inline-block;min-width:34px}
+.empty{color:var(--muted);text-align:center;padding:24px 8px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--brand);margin:2px 2px 0 0}
+.pill.bad{background:var(--warn-soft);color:var(--warn)}
+.status{font-size:13px;margin-top:8px}
+.status.ok{color:var(--ok)} .status.err{color:var(--warn)}
+#qr{display:flex;justify-content:center;margin:12px 0}
+#qr img,#qr canvas{border:8px solid #fff;border-radius:8px}
+.linkbox{word-break:break-all;font-size:13px;background:#fffdfa;border:1px dashed var(--line);border-radius:10px;padding:10px}
+.hide{display:none!important}
+.legend{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>☕ Cupinn</h1>
+    <nav>
+      <a href="#cup" data-r="cup">Cupping</a>
+      <a href="#ketqua" data-r="ketqua">Kết quả</a>
+      <a href="#tao" data-r="tao">Tạo event</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===== CUPPING ===== -->
+  <section id="v-cup">
+    <div class="card" id="setup">
+      <h2>Thông tin phiếu</h2>
+      <p class="hint">Dựa trên SCA CVA Descriptive Form. Chỉ mô tả cường độ, không chấm hay – dở.</p>
+      <label class="f" for="ev">Tên event</label>
+      <input type="text" id="ev" placeholder="VD: Cupping nội bộ 12/2026">
+      <label class="f" for="who">Tên người cup</label>
+      <input type="text" id="who" placeholder="Tên của bạn">
+      <div id="sample-setup">
+        <label class="f" for="samples">Các mẫu (mỗi dòng một mẫu)</label>
+        <textarea id="samples" placeholder="Ethiopia Guji&#10;Sơn La Natural&#10;Huế Honey"></textarea>
+        <p class="hint">Nếu người chủ trì gửi link event, phần này đã được điền sẵn.</p>
+      </div>
+      <button class="btn block" id="start">Bắt đầu cup</button>
+    </div>
+
+    <div id="sheet" class="hide">
+      <div class="card" style="padding:12px 16px">
+        <div class="sample-head">
+          <div><b id="h-ev"></b> · <span id="h-who"></span></div>
+          <a href="#" id="edit-info" class="legend">Sửa thông tin</a>
+        </div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div id="form"></div>
+    </div>
+  </section>
+
+  <!-- ===== KẾT QUẢ ===== -->
+  <section id="v-ketqua" class="hide">
+    <div class="card">
+      <h2>Kết quả tổng hợp</h2>
+      <p class="hint">Gom phiếu của tất cả người cup trong cùng một event.</p>
+      <label class="f" for="r-ev">Event</label>
+      <select id="r-ev"><option value="">Đang tải danh sách event…</option></select>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" id="r-load" style="flex:1">Xem kết quả</button>
+        <button class="btn sec" id="r-csv">Tải CSV</button>
+      </div>
+      <div class="status" id="r-status"></div>
+    </div>
+    <div id="r-out"></div>
+  </section>
+
+  <!-- ===== TẠO EVENT ===== -->
+  <section id="v-tao" class="hide">
+    <div class="card">
+      <h2>Tạo link event</h2>
+      <p class="hint">Người chủ trì nhập tên event và danh sách mẫu, rồi gửi link hoặc cho mọi người quét mã QR. Mọi người sẽ có cùng tên event và cùng mã mẫu M1, M2… nên kết quả gom lại được.</p>
+      <label class="f" for="t-ev">Tên event</label>
+      <input type="text" id="t-ev" placeholder="VD: Cupping nội bộ 12/2026">
+      <label class="f" for="t-s">Các mẫu (mỗi dòng một mẫu, theo đúng thứ tự trên bàn)</label>
+      <textarea id="t-s" placeholder="Ethiopia Guji&#10;Sơn La Natural&#10;Huế Honey&#10;Lâm Đồng Washed"></textarea>
+      <button class="btn block" id="t-make" style="margin-top:12px">Tạo link</button>
+      <div id="t-out" class="hide">
+        <div id="qr"></div>
+        <div class="linkbox" id="t-link"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn" id="t-copy" style="flex:1">Copy link</button>
+          <button class="btn sec" id="t-share" style="flex:1">Chia sẻ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="sticky-bar hide" id="bar">
+  <div class="in">
+    <button class="btn sec" id="prev">‹ Trước</button>
+    <button class="btn" id="send">Gửi kết quả</button>
+    <button class="btn sec" id="next">Sau ›</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+(function(){
+"use strict";
+const API = (window.CUPINN_CONFIG && window.CUPINN_CONFIG.API_URL) || "";
+
+/* ---------- Danh mục phiếu ---------- */
+const ATTRS = [
+  {k:"fragrance", n:"Hương khô", en:"Fragrance", sub:"Khi vừa xay"},
+  {k:"aroma", n:"Hương ướt", en:"Aroma", sub:"Khi rót nước, phá váng"},
+  {k:"flavor", n:"Hương vị", en:"Flavor", sub:"Khi nếm"},
+  {k:"aftertaste", n:"Hậu vị", en:"Aftertaste", sub:"1 rất ngắn → 5 rất dài", lo:"Rất ngắn", hi:"Rất dài",
+    q:{k:"q_aftertaste", opts:["Dễ chịu","Khó chịu"], bad:["Khó chịu"]}},
+  {k:"acidity", n:"Độ chua", en:"Acidity", q:{k:"q_acidity", opts:["Chua sáng","Chua gắt"], bad:["Chua gắt"], hint:"Sáng: như trái cây · Gắt: sắc, khó chịu"}},
+  {k:"sweetness", n:"Độ ngọt", en:"Sweetness"},
+  {k:"bitterness", n:"Độ đắng", en:"Bitterness", q:{k:"q_bitterness", opts:["Đắng dịu","Đắng gắt"], bad:["Đắng gắt"], hint:"Dịu: socola đen, ca cao · Gắt: khét, khô"}},
+  {k:"body", n:"Body", en:"Mouthfeel", sub:"1 mỏng → 5 dày", lo:"Mỏng", hi:"Dày",
+    q:{k:"q_body", opts:["Mượt","Khô rát","Thô / sạn"], bad:["Khô rát","Thô / sạn"]}}
+];
+const NOTES = [["Hoa","Floral"],["Cam chanh","Citrus"],["Quả mọng","Berry"],["Trái cây chín / khô","Ripe / Dried fruit"],["Trà","Tea-like"],["Đường nâu / caramel","Brown sugar"],["Socola / ca cao","Chocolate / Cocoa"],["Hạt rang","Nutty"],["Gia vị","Spice"],["Ngũ cốc","Cereal"]];
+const DEFECTS = [["Lên men quá","Over-fermented"],["Mốc / đất","Musty / Earthy"],["Gỗ cũ","Woody"],["Hóa chất","Chemical"],["Khét","Burnt"]];
+const TASTES = [["Ngọt","Sweet"],["Chua","Sour"],["Đắng","Bitter"],["Mặn","Salty"],["Umami",""]];
+const MAX_NOTES = 3, N_TASTES = 2;
+
+/* ---------- Tiện ích ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastT;
+function toast(msg, ms){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"), ms||2200); }
+const LS = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+/* ---------- Trạng thái ---------- */
+let S = LS.get("cupinn.session", null); // {event, cupper, samples:[{code,name}], data:{code:{...}}, deviceId, cur}
+const deviceId = LS.get("cupinn.device", null) || (()=>{ const d=uid(); LS.set("cupinn.device", d); return d; })();
+function save(){ LS.set("cupinn.session", S); }
+
+/* ---------- Router ---------- */
+function route(){
+  const r = (location.hash.replace("#","") || "cup").split("?")[0];
+  ["cup","ketqua","tao"].forEach(v => $("#v-"+v).classList.toggle("hide", v!==r));
+  document.querySelectorAll("header nav a").forEach(a => a.classList.toggle("on", a.dataset.r===r));
+  $("#bar").classList.toggle("hide", !(r==="cup" && S && S.started));
+  if(r==="ketqua") loadEvents();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Đọc link event ---------- */
+function readParams(){
+  const p = new URLSearchParams(location.search);
+  const e = p.get("e"), s = p.get("s");
+  if(!e && !s) return null;
+  return { event: (e||"").trim(), samples: (s||"").split("|").map(x=>x.trim()).filter(Boolean) };
+}
+function samplesFrom(names){ return names.map((n,i)=>({code:"M"+(i+1), name:n})); }
+
+/* ---------- Màn hình nhập thông tin ---------- */
+function initSetup(){
+  const P = readParams();
+  if(P){
+    const same = S && S.event===P.event && JSON.stringify(S.samples.map(x=>x.name))===JSON.stringify(P.samples);
+    if(!same){
+      const keepName = S ? S.cupper : LS.get("cupinn.name","");
+      S = { event:P.event, cupper:keepName||"", samples:samplesFrom(P.samples), data:{}, cur:0, started:false };
+      save();
+    }
+    $("#sample-setup").classList.add("hide");
+    $("#ev").readOnly = true;
+  }
+  if(S){ $("#ev").value=S.event||""; $("#who").value=S.cupper||""; $("#samples").value=(S.samples||[]).map(x=>x.name).join("\n"); }
+  else { $("#who").value = LS.get("cupinn.name",""); }
+  if(S && S.started && S.cupper){ showSheet(); }
+}
+$("#start").onclick = () => {
+  const ev=$("#ev").value.trim(), who=$("#who").value.trim();
+  const names = readParams() ? S.samples.map(x=>x.name) : $("#samples").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(!ev) return toast("Nhập tên event");
+  if(!who) return toast("Nhập tên người cup");
+  if(!names.length) return toast("Nhập ít nhất 1 mẫu");
+  const changed = !S || S.event!==ev || JSON.stringify(S.samples.map(x=>x.name))!==JSON.stringify(names);
+  if(changed){ S = { event:ev, cupper:who, samples:samplesFrom(names), data:{}, cur:0 }; }
+  S.cupper = who; S.started = true; save(); LS.set("cupinn.name", who);
+  showSheet();
+};
+$("#edit-info").onclick = e => { e.preventDefault(); S.started=false; save(); $("#setup").classList.remove("hide"); $("#sheet").classList.add("hide"); $("#bar").classList.add("hide"); };
+
+/* ---------- Phiếu ---------- */
+function blank(){ return { notes:[], defects:[], tastes:[] }; }
+function d(code){ if(!S.data[code]) S.data[code]=blank(); return S.data[code]; }
+function progress(code){
+  const x=S.data[code]; if(!x) return "";
+  const n = ATTRS.filter(a=>x[a.k]).length;
+  return n===ATTRS.length ? "done" : (n>0 || x.notes.length || x.tastes.length ? "part" : "");
+}
+function showSheet(){
+  $("#setup").classList.add("hide"); $("#sheet").classList.remove("hide");
+  $("#h-ev").textContent=S.event; $("#h-who").textContent=S.cupper;
+  $("#bar").classList.toggle("hide", (location.hash||"#cup")!=="#cup");
+  renderTabs(); renderForm();
+}
+function renderTabs(){
+  $("#tabs").innerHTML = S.samples.map((s,i)=>
+    `<button class="tab ${i===S.cur?"on":""}" data-i="${i}">${esc(s.code)}<span class="dot ${progress(s.code)}"></span></button>`).join("");
+  $("#tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { S.cur=+b.dataset.i; save(); renderTabs(); renderForm(); window.scrollTo({top:0,behavior:"smooth"}); });
+  $("#prev").disabled = S.cur===0; $("#next").disabled = S.cur===S.samples.length-1;
+}
+function chipGroup(key, items, x, opt){
+  opt=opt||{};
+  return `<div class="chips" data-g="${key}">` + items.map(([vi,en]) =>
+    `<button class="chip ${opt.bad?"bad":""} ${x[key].includes(vi)?"on":""}" data-v="${esc(vi)}">${esc(vi)}${en?` <small>${esc(en)}</small>`:""}</button>`).join("") + `</div>`;
+}
+function renderForm(){
+  const s = S.samples[S.cur], x = d(s.code);
+  let h = `<div class="card"><div class="sample-head"><h2>${esc(s.name)}</h2><span class="code">${esc(s.code)}</span></div>
+    <p class="hint">Cường độ: 1 Rất nhẹ · 2 Nhẹ · 3 Vừa · 4 Rõ · 5 Rất rõ</p>`;
+  ATTRS.forEach(a => {
+    h += `<div class="attr"><div class="name">${a.n} <span class="sub">(${a.en})</span></div>${a.sub?`<div class="sub">${a.sub}</div>`:""}
+      <div class="scale" data-a="${a.k}">${[1,2,3,4,5].map(v=>`<button class="${x[a.k]===v?"on":""}" data-v="${v}">${v}</button>`).join("")}</div>
+      <div class="scale-labels"><span>${a.lo||"Rất nhẹ"}</span><span>${a.hi||"Rất rõ"}</span></div>`;
+    if(a.q){
+      h += `<div class="chips" data-q="${a.q.k}">` + a.q.opts.map(o=>`<button class="chip ${a.q.bad.includes(o)?"bad":""} ${x[a.q.k]===o?"on":""}" data-v="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
+      if(a.q.hint) h += `<div class="sub" style="margin-top:4px">${a.q.hint}</div>`;
+    }
+    h += `</div>`;
+  });
+  h += `</div>`;
+  h += `<div class="card"><h3>Nốt hương <span class="sub">(Aroma notes)</span> <span class="counter" id="c-notes"></span></h3><p class="hint">Chọn tối đa ${MAX_NOTES}.</p>${chipGroup("notes",NOTES,x)}</div>`;
+  h += `<div class="card"><h3>Dấu hiệu lỗi <span class="sub">(Defects) – cờ cảnh báo</span></h3>${chipGroup("defects",DEFECTS,x,{bad:true})}</div>`;
+  h += `<div class="card"><h3>Vị chủ đạo <span class="sub">(Main tastes)</span> <span class="counter" id="c-tastes"></span></h3><p class="hint">Chọn đúng ${N_TASTES}.</p>${chipGroup("tastes",TASTES,x)}</div>`;
+  h += `<div class="card"><h3>Nốt vị <span class="sub">(Flavor notes)</span></h3>
+      <input type="text" id="flavorNotes" maxlength="200" placeholder="Tối đa 3, VD: Cam chanh, Trà, Hoa" value="${esc(x.flavorNotes||"")}">
+      <label class="f">So với hương ngửi được</label>
+      <div class="chips" data-q="match">${["Giống","Khác"].map(o=>`<button class="chip ${x.match===o?"on":""}" data-v="${o}">${o}</button>`).join("")}</div>
+      <label class="f" for="comment">Ghi chú</label>
+      <textarea id="comment" maxlength="1000" placeholder="Ghi chú thêm về mẫu này">${esc(x.comment||"")}</textarea></div>`;
+  $("#form").innerHTML = h;
+  bindForm(s.code); counters(s.code);
+}
+function bindForm(code){
+  const x = d(code), f = $("#form");
+  f.querySelectorAll(".scale").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const v=+b.dataset.v; x[g.dataset.a] = x[g.dataset.a]===v ? null : v;
+    g.querySelectorAll("button").forEach(o=>o.classList.toggle("on", +o.dataset.v===x[g.dataset.a])); changed();
+  }));
+  f.querySelectorAll("[data-q]").forEach(g => g.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    const k=g.dataset.q, v=b.dataset.v; x[k] = x[k]===v ? "" : v;
+    g.querySelectorAll(".chip").forEach(o=>o.classList.toggle("on", o.dataset.v===x[k])); changed();
+  }));
+  f.querySelectorAll("[data-g]").forEach(g => g.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    const k=g.dataset.g, v=b.dataset.v, arr=x[k], i=arr.indexOf(v);
+    if(i>=0) arr.splice(i,1);
+    else {
+      if(k==="notes" && arr.length>=MAX_NOTES) return toast(`Nốt hương chọn tối đa ${MAX_NOTES}`);
+      if(k==="tastes" && arr.length>=N_TASTES) return toast(`Vị chủ đạo chọn đúng ${N_TASTES}. Bỏ bớt một vị trước.`);
+      arr.push(v);
+    }
+    b.classList.toggle("on", arr.includes(v)); counters(code); changed();
+  }));
+  $("#flavorNotes").oninput = e => { x.flavorNotes=e.target.value; changed(true); };
+  $("#comment").oninput = e => { x.comment=e.target.value; changed(true); };
+}
+function counters(code){
+  const x=d(code);
+  const cn=$("#c-notes"), ct=$("#c-tastes");
+  if(cn){ cn.textContent=`${x.notes.length}/${MAX_NOTES}`; }
+  if(ct){ ct.textContent=`${x.tastes.length}/${N_TASTES}`; ct.classList.toggle("err", x.tastes.length>0 && x.tastes.length!==N_TASTES); }
+}
+let tabT;
+function changed(quiet){ save(); clearTimeout(tabT); tabT=setTimeout(renderTabs, quiet?400:0); }
+$("#prev").onclick = () => { if(S.cur>0){ S.cur--; save(); renderTabs(); renderForm(); window.scrollTo(0,0);} };
+$("#next").onclick = () => { if(S.cur<S.samples.length-1){ S.cur++; save(); renderTabs(); renderForm(); window.scrollTo(0,0);} };
+
+/* ---------- Gửi kết quả ---------- */
+function rowsToSend(){
+  return S.samples.filter(s => progress(s.code)).map(s => {
+    const x=S.data[s.code];
+    const r = { code:s.code, name:s.name };
+    ATTRS.forEach(a => { r[a.k]=x[a.k]||""; if(a.q) r[a.q.k]=x[a.q.k]||""; });
+    r.notes=x.notes.join(", "); r.defects=x.defects.join(", "); r.tastes=x.tastes.join(", ");
+    r.flavorNotes=x.flavorNotes||""; r.match=x.match||""; r.comment=x.comment||"";
+    return r;
+  });
+}
+$("#send").onclick = async () => {
+  const rows = rowsToSend();
+  if(!rows.length) return toast("Chưa có mẫu nào được điền");
+  const miss = S.samples.filter(s=>progress(s.code)!=="done").map(s=>s.code);
+  const badT = S.samples.filter(s=>S.data[s.code] && S.data[s.code].tastes.length && S.data[s.code].tastes.length!==N_TASTES).map(s=>s.code);
+  let msg = `Gửi ${rows.length} mẫu lên bảng tổng hợp?`;
+  if(miss.length) msg += `\n\nMẫu chưa chấm đủ cường độ: ${miss.join(", ")}.`;
+  if(badT.length) msg += `\nMẫu chưa chọn đúng 2 vị chủ đạo: ${badT.join(", ")}.`;
+  msg += `\n\nGửi lại sau sẽ ghi đè lần gửi trước.`;
+  if(!window.confirm(msg)) return;
+  if(!API){ toast("Chưa cấu hình API_URL trong config.js", 3500); return; }
+  const btn=$("#send"); btn.disabled=true; btn.textContent="Đang gửi…";
+  try{
+    const res = await fetch(API, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({ action:"submit", event:S.event, cupper:S.cupper, deviceId, rows }) });
+    const j = await res.json();
+    if(!j.ok) throw new Error(j.error||"Lỗi máy chủ");
+    S.sentAt = new Date().toISOString(); save();
+    toast(`Đã gửi ${j.saved} mẫu. Cảm ơn bạn!`, 3000);
+  }catch(err){
+    toast("Gửi chưa được: "+err.message+". Dữ liệu vẫn lưu trên máy, thử lại sau.", 4500);
+  }finally{ btn.disabled=false; btn.textContent="Gửi kết quả"; }
+};
+
+/* ---------- Kết quả ---------- */
+let lastRows = [];
+async function api(params){
+  if(!API) throw new Error("Chưa cấu hình API_URL trong config.js");
+  const u = new URL(API); Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+  const res = await fetch(u.toString()); const j = await res.json();
+  if(!j.ok) throw new Error(j.error||"Lỗi máy chủ");
+  return j;
+}
+let eventsLoaded=false;
+async function loadEvents(){
+  if(eventsLoaded) return;
+  const sel=$("#r-ev");
+  try{
+    const j = await api({action:"events"});
+    eventsLoaded=true;
+    const cur = (S && S.event) || "";
+    sel.innerHTML = j.events.length ? j.events.map(e=>`<option ${e===cur?"selected":""}>${esc(e)}</option>`).join("") : `<option value="">Chưa có event nào</option>`;
+  }catch(err){ sel.innerHTML=`<option value="">Không tải được</option>`; status(err.message,true); }
+}
+function status(m,err){ const s=$("#r-status"); s.textContent=m; s.className="status "+(err?"err":"ok"); }
+$("#r-load").onclick = async () => {
+  const ev=$("#r-ev").value; if(!ev) return toast("Chọn event");
+  status("Đang tải…");
+  try{ const j=await api({action:"results", event:ev}); lastRows=j.rows; status(`${new Set(j.rows.map(r=>r.cupper)).size} người cup · ${j.rows.length} phiếu mẫu`); renderResults(j.rows); }
+  catch(err){ status(err.message,true); }
+};
+function heat(v){
+  if(v===""||v==null||isNaN(v)) return `<span class="heat">–</span>`;
+  const t=(v-1)/4, a=0.12+t*0.68;
+  return `<span class="heat" style="background:rgba(176,122,79,${a.toFixed(2)});color:${t>0.6?"#fff":"inherit"}">${v.toFixed(1)}</span>`;
+}
+function renderResults(rows){
+  const out=$("#r-out");
+  if(!rows.length){ out.innerHTML=`<div class="card empty">Event này chưa có phiếu nào.</div>`; return; }
+  const codes=[...new Set(rows.map(r=>r.code))].sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
+  const by = c => rows.filter(r=>r.code===c);
+  const nameOf = c => (by(c).find(r=>r.name)||{}).name || "";
+  const avg = (rs,k) => { const v=rs.map(r=>+r[k]).filter(n=>n>0); return v.length? v.reduce((a,b)=>a+b,0)/v.length : ""; };
+  const cnt = (rs,k,item) => rs.filter(r=>String(r[k]||"").split(", ").includes(item)).length;
+
+  let h = `<div class="card"><h3>Điểm cường độ trung bình</h3><div class="tbl-wrap"><table><thead><tr><th>Mẫu</th><th>Phiếu</th>${ATTRS.map(a=>`<th>${a.n}</th>`).join("")}</tr></thead><tbody>`;
+  codes.forEach(c => { const rs=by(c); h+=`<tr><td><b>${esc(c)}</b> ${esc(nameOf(c))}</td><td>${rs.length}</td>${ATTRS.map(a=>`<td>${heat(avg(rs,a.k))}</td>`).join("")}</tr>`; });
+  h += `</tbody></table></div><p class="legend">Màu càng đậm, cường độ càng rõ. Ô "–" là chưa ai chấm.</p></div>`;
+
+  const block = (title, key, items, bad) => {
+    let b = `<div class="card"><h3>${title}</h3><div class="tbl-wrap"><table><thead><tr><th>Mẫu</th>${items.map(i=>`<th>${esc(i)}</th>`).join("")}</tr></thead><tbody>`;
+    codes.forEach(c => { const rs=by(c); b+=`<tr><td><b>${esc(c)}</b></td>${items.map(i=>{ const n=cnt(rs,key,i); return `<td>${n? `<span class="pill ${bad?"bad":""}">${n}</span>`:"·"}</td>`; }).join("")}</tr>`; });
+    return b + `</tbody></table></div></div>`;
+  };
+  h += block("Nốt hương: số người chọn","notes",NOTES.map(x=>x[0]));
+  h += block("Vị chủ đạo: số người chọn","tastes",TASTES.map(x=>x[0]));
+  h += block("Dấu hiệu lỗi: số người đánh dấu","defects",DEFECTS.map(x=>x[0]),true);
+
+  // Tính chất
+  const qs = ATTRS.filter(a=>a.q);
+  h += `<div class="card"><h3>Tính chất: số người chọn</h3><div class="tbl-wrap"><table><thead><tr><th>Mẫu</th>${qs.map(a=>a.q.opts.map(o=>`<th>${esc(o)}</th>`).join("")).join("")}</tr></thead><tbody>`;
+  codes.forEach(c => { const rs=by(c); h+=`<tr><td><b>${esc(c)}</b></td>${qs.map(a=>a.q.opts.map(o=>{ const n=rs.filter(r=>r[a.q.k]===o).length; return `<td>${n?`<span class="pill ${a.q.bad.includes(o)?"bad":""}">${n}</span>`:"·"}</td>`; }).join("")).join("")}</tr>`; });
+  h += `</tbody></table></div></div>`;
+
+  // Ghi chú
+  h += `<div class="card"><h3>Nốt vị & ghi chú</h3>`;
+  codes.forEach(c => {
+    const rs=by(c).filter(r=>r.flavorNotes||r.comment);
+    if(!rs.length) return;
+    h += `<p style="margin:10px 0 4px"><b>${esc(c)}</b> ${esc(nameOf(c))}</p>` + rs.map(r=>`<div class="hint" style="margin:2px 0 6px">• <b>${esc(r.cupper)}</b>: ${esc(r.flavorNotes)}${r.match?` <span class="pill">${esc(r.match)}</span>`:""}${r.comment?` — ${esc(r.comment)}`:""}</div>`).join("");
+  });
+  h += `</div>`;
+  out.innerHTML = h;
+}
+$("#r-csv").onclick = () => {
+  if(!lastRows.length) return toast("Bấm Xem kết quả trước");
+  const cols=Object.keys(lastRows[0]);
+  const csv=[cols.join(",")].concat(lastRows.map(r=>cols.map(c=>`"${String(r[c]==null?"":r[c]).replace(/"/g,'""')}"`).join(","))).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download=`cupping-${$("#r-ev").value}.csv`; a.click();
+};
+
+/* ---------- Tạo event ---------- */
+$("#t-make").onclick = () => {
+  const ev=$("#t-ev").value.trim(), names=$("#t-s").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(!ev) return toast("Nhập tên event"); if(!names.length) return toast("Nhập ít nhất 1 mẫu");
+  if(names.some(n=>n.includes("|"))) return toast("Tên mẫu không được chứa dấu |");
+  const u = new URL(location.href.split("#")[0].split("?")[0]);
+  u.searchParams.set("e", ev); u.searchParams.set("s", names.join("|")); u.hash="cup";
+  const link=u.toString();
+  $("#t-link").textContent=link; $("#t-out").classList.remove("hide");
+  $("#qr").innerHTML="";
+  if(window.QRCode){ new QRCode($("#qr"), {text:link, width:220, height:220, correctLevel:QRCode.CorrectLevel.L}); }
+  $("#t-copy").onclick = () => navigator.clipboard.writeText(link).then(()=>toast("Đã copy link"));
+  $("#t-share").onclick = () => navigator.share ? navigator.share({title:"Cupping: "+ev, url:link}).catch(()=>{}) : navigator.clipboard.writeText(link).then(()=>toast("Đã copy link"));
+};
+
+initSetup(); route();
+})();
+</script>
+</body>
+</html>
