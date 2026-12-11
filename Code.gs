@@ -87,7 +87,8 @@ function doPost(e) {
         if (['fragrance','aroma','flavor','aftertaste','acidity','sweetness','bitterness','body'].includes(c)) {
           const n = Number(r[c]); return n >= 1 && n <= 5 ? n : '';
         }
-        return clean_(r[c], c === 'comment' ? 1000 : 300);
+        const max = (c === 'notes' || c === 'flavorNotes') ? 3000 : (c === 'comment' ? 1000 : 300);
+        return clean_(r[c], max);
       });
       const key = [event, cupper, code].join('\u0001');
       if (idx[key]) {
