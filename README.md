@@ -11,7 +11,7 @@ Phiếu dựa trên SCA CVA Descriptive Form: chỉ mô tả cường độ, kh�
 ## Kết nối Google Sheet (làm một lần)
 
 1. Tạo một Google Sheet mới, đặt tên ví dụ "Cupinn – Dữ liệu".
-2. Trong Sheet: **Tiện ích mở rộng → Apps Script**. Xoá code mẫu, dán toàn bộ nội dung file `apps-script/Code.gs`, bấm Lưu.
+2. Trong Sheet: **Tiện ích mở rộng → Apps Script**. Xoá code mẫu, dán toàn bộ nội dung file `Code.gs` (không để trong repo vì có mật khẩu truy cập; xin file từ người quản lý), bấm Lưu.
 3. Bấm **Triển khai → Tùy chọn triển khai mới**, chọn loại **Ứng dụng web**:
    - Thực thi dưới danh nghĩa: **Tôi**
    - Ai có quyền truy cập: **Bất kỳ ai**
