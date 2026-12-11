@@ -184,11 +184,9 @@ thead th{font-size:12px;color:var(--muted);font-weight:600}
       <input type="text" id="t-ev" placeholder="VD: Cupping nội bộ 12/2026">
       <label class="f" for="t-s">Các mẫu (mỗi dòng một mẫu, theo thứ tự Coffee 1, Coffee 2…)</label>
       <textarea id="t-s" placeholder="Ethiopia Guji&#10;Sơn La Natural&#10;Huế Honey&#10;Lâm Đồng Washed"></textarea>
-      <label class="f" for="t-evpass">Mật khẩu sự kiện (để xem kết quả, ít nhất 4 ký tự)</label>
+      <label class="f" for="t-evpass">Mật khẩu sự kiện (ít nhất 4 ký tự)</label>
       <input type="text" id="t-evpass" autocomplete="off" placeholder="VD: guji1212">
-      <label class="f" for="t-admin">Mật khẩu quản trị (để được tạo sự kiện)</label>
-      <input type="password" id="t-admin" autocomplete="current-password">
-      <p class="hint">Tạo lại sự kiện trùng tên sẽ cập nhật danh sách mẫu và mật khẩu của sự kiện đó.</p>
+      <p class="hint">Dùng mật khẩu này để xem kết quả. Muốn sửa danh sách mẫu, tạo lại đúng tên sự kiện với đúng mật khẩu này.</p>
       <button class="btn block" id="t-make" style="margin-top:6px">Tạo sự kiện</button>
       <div class="status" id="t-status"></div>
       <div id="t-out" class="hide">
@@ -623,11 +621,10 @@ $("#t-make").onclick = async () => {
   if(!ev) return toast("Nhập tên sự kiện"); if(!names.length) return toast("Nhập ít nhất 1 mẫu");
   if(names.some(n=>n.includes("|"))) return toast("Tên mẫu không được chứa dấu |");
   if($("#t-evpass").value.trim().length<4) return toast("Mật khẩu sự kiện cần ít nhất 4 ký tự");
-  if(!$("#t-admin").value) return toast("Nhập mật khẩu quản trị");
   if(!API) return toast("Chưa cấu hình API_URL trong config.js", 3500);
   const btn=$("#t-make"), st=$("#t-status"); btn.disabled=true; btn.textContent="Đang lưu…"; st.textContent="";
   try{
-    const res = await fetch(API, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ action:"createEvent", event:ev, samples:names, eventPassword:$("#t-evpass").value.trim(), adminPassword:$("#t-admin").value }) });
+    const res = await fetch(API, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ action:"createEvent", event:ev, samples:names, eventPassword:$("#t-evpass").value.trim() }) });
     const j = await res.json();
     if(!j.ok) throw new Error(j.error||"Lỗi máy chủ");
     st.className="status ok"; st.textContent = (j.updated ? `Đã cập nhật sự kiện "${ev}".` : `Đã tạo sự kiện "${ev}".`) + ` Mật khẩu xem kết quả: ${$("#t-evpass").value.trim()}`;

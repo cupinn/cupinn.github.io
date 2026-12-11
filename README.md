@@ -18,9 +18,7 @@ Phiếu dựa trên SCA CVA Descriptive Form: chỉ mô tả cường độ, kh�
 4. Bấm Triển khai, cấp quyền khi Google hỏi, rồi copy **URL ứng dụng web** (dạng `https://script.google.com/macros/s/.../exec`).
 5. Mở file `config.js` trong repo, dán URL vào `API_URL`, commit.
 
-6. Đặt **mật khẩu quản trị** (dùng để tạo sự kiện): trong Apps Script bấm **Cài đặt dự án** (biểu tượng bánh răng bên trái) → kéo xuống **Thuộc tính tập lệnh** → **Thêm thuộc tính tập lệnh**: Thuộc tính `ADMIN_PASSWORD`, Giá trị là mật khẩu bạn chọn → **Lưu**. Mật khẩu không nằm trong code nên repo công khai cũng không lộ.
-
-Mỗi sự kiện có mật khẩu riêng do người tạo đặt, dùng để xem kết quả của sự kiện đó. Mật khẩu quản trị cũng xem được kết quả của mọi sự kiện.
+Mỗi sự kiện có mật khẩu riêng, đặt ngay lúc tạo sự kiện. Mật khẩu dùng để xem kết quả và để sửa sự kiện đó.
 
 Khi sửa `Code.gs` về sau: **Triển khai → Quản lý triển khai → Chỉnh sửa → Phiên bản mới**, để giữ nguyên URL.
 

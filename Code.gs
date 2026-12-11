@@ -6,14 +6,6 @@ const SHEET_NAME = 'Data';
 const EVENTS_SHEET = 'Events';
 const EVENT_COLS = ['createdAt','event','samples','active','passHash'];
 
-/**
- * Mật khẩu quản trị (dùng để tạo sự kiện) KHÔNG ghi trong code.
- * Đặt trong Apps Script: Cài đặt dự án (bánh răng) → Thuộc tính tập lệnh
- * → Thêm thuộc tính: ADMIN_PASSWORD = mật khẩu của bạn.
- */
-function adminPass_() {
-  return PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || '';
-}
 function hash_(event, pass) {
   const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, event + '\u0001' + pass, Utilities.Charset.UTF_8);
   return Utilities.base64Encode(bytes);
@@ -111,8 +103,7 @@ function doPost(e) {
       const name = clean_(body.event, 120).trim();
       const pass = String(body.password || '');
       const ev = eventRow_(name);
-      const admin = adminPass_();
-      const okPass = (admin && pass === admin) || (ev && ev[4] && hash_(name, pass) === String(ev[4]));
+      const okPass = ev && ev[4] && hash_(name, pass) === String(ev[4]);
       if (!okPass) return json_({ ok: false, error: 'Sai mật khẩu sự kiện' });
       const values = sheet_().getDataRange().getValues();
       const head = values.shift();
@@ -121,9 +112,6 @@ function doPost(e) {
       return json_({ ok: true, rows });
     }
     if (body.action === 'createEvent') {
-      const admin = adminPass_();
-      if (!admin) return json_({ ok: false, error: 'Chưa đặt mật khẩu quản trị (ADMIN_PASSWORD) trong Apps Script' });
-      if (String(body.adminPassword || '') !== admin) return json_({ ok: false, error: 'Sai mật khẩu quản trị' });
       const evPass = String(body.eventPassword || '').trim();
       if (evPass.length < 4) return json_({ ok: false, error: 'Mật khẩu sự kiện cần ít nhất 4 ký tự' });
       const name = clean_(body.event, 120).trim();
@@ -134,6 +122,8 @@ function doPost(e) {
       const rec = [new Date().toISOString(), name, samples.join('|'), 'TRUE', hash_(name, evPass)];
       for (let i = 1; i < ev.length; i++) {
         if (String(ev[i][1]) === name) {
+          // Sự kiện đã có: phải nhập đúng mật khẩu cũ mới được sửa
+          if (ev[i][4] && hash_(name, evPass) !== String(ev[i][4])) return json_({ ok: false, error: 'Tên sự kiện đã có. Muốn sửa thì nhập đúng mật khẩu của sự kiện đó, hoặc đặt tên khác.' });
           esh.getRange(i + 1, 1, 1, EVENT_COLS.length).setValues([rec]);
           return json_({ ok: true, updated: true });
         }
