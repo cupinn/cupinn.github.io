@@ -95,6 +95,25 @@ thead th{font-size:12px;color:var(--muted);font-weight:600}
 .picked{margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pchip{border:0;border-radius:999px;padding:2px 7px;font-size:11px;line-height:1.4;background:var(--c);color:#fff;cursor:pointer}
 .picked{gap:4px!important}
+.extra{margin-top:10px;font-size:14px}
+.rep{padding:14px}
+.rep-title{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:16px;margin-bottom:4px}
+.rep-no{background:var(--accent-soft);border-radius:999px;padding:2px 8px;font-weight:700;font-size:13px}
+.rep-block{border-top:1px solid var(--line);padding:10px 0 4px;margin-top:8px}
+.rep-head{display:flex;align-items:baseline;gap:6px}
+.rep-int{margin-left:auto;text-align:right;font-weight:700;font-size:18px;line-height:1}
+.rep-int small{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.tier{margin-top:8px}
+.tier-t{font-size:13px;font-weight:600;margin-bottom:4px}
+.rchips{display:flex;flex-wrap:wrap;gap:5px}
+.rchip{display:inline-flex;align-items:center;gap:5px;border-radius:8px;background:var(--c);color:#fff;font-size:12px;padding:3px 4px 3px 8px}
+.rchip.l1{font-weight:700;font-size:13px}
+.rchip.l3{font-size:11px;opacity:.9}
+.rchip b{background:rgba(0,0,0,.28);border-radius:999px;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;padding:0 5px}
+.rchip.free{background:#6b5547;padding-right:8px}
+.ints{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;margin-top:6px}
+.int{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.rline{margin-top:6px;font-size:13px}
 .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .pill{margin:3px 4px 0 0}
 
@@ -415,8 +434,8 @@ function renderForm(){
     h += `</div>`;
   });
   h += `</div>`;
-  h += `<div class="card"><h3>Nốt hương <span class="sub">(Aroma notes)</span></h3><p class="hint">Theo SCA Flavor Wheel. Chọn nhóm lớn, các nốt cụ thể hơn sẽ hiện ra bên dưới. Chọn được nhiều nốt, ở nhiều tầng.</p>${wheelHTML("notes",x)}</div>`;
-  h += `<div class="card"><h3>Nốt vị <span class="sub">(Flavor notes)</span></h3><p class="hint">Vị cảm nhận khi nếm, chọn giống phần nốt hương.</p>${wheelHTML("flavors",x)}
+  h += `<div class="card"><h3>Nốt hương <span class="sub">(Aroma notes)</span></h3><p class="hint">Theo SCA Flavor Wheel. Chọn nhóm lớn, các nốt cụ thể hơn sẽ hiện ra bên dưới. Chọn được nhiều nốt, ở nhiều tầng.</p>${wheelHTML("notes",x)}<input type="text" class="extra" data-ex="notesExtra" maxlength="120" placeholder="Nốt khác không có trên bánh xe (VD: Gừng, Trà đen), cách nhau bằng dấu phẩy" value="${esc(x.notesExtra||"")}"></div>`;
+  h += `<div class="card"><h3>Nốt vị <span class="sub">(Flavor notes)</span></h3><p class="hint">Vị cảm nhận khi nếm, chọn giống phần nốt hương.</p>${wheelHTML("flavors",x)}<input type="text" class="extra" data-ex="flavorsExtra" maxlength="120" placeholder="Nốt khác không có trên bánh xe, cách nhau bằng dấu phẩy" value="${esc(x.flavorsExtra||"")}">
       <label class="f">Nốt vị so với hương ngửi được</label>
       <div class="chips" data-q="match">${["Giống","Khác"].map(o=>`<button class="chip ${x.match===o?"on":""}" data-v="${o}">${o}</button>`).join("")}</div></div>`;
   h += `<div class="card"><h3>Vị chủ đạo <span class="sub">(Main tastes)</span> <span class="counter" id="c-tastes"></span></h3><p class="hint">Chọn đúng ${N_TASTES}.</p>${chipGroup("tastes",TASTES,x)}</div>`;
@@ -446,6 +465,7 @@ function bindForm(code){
     b.classList.toggle("on", arr.includes(v)); counters(code); changed();
   }));
   bindWheel("notes", code); bindWheel("flavors", code);
+  f.querySelectorAll("[data-ex]").forEach(i => i.oninput = e => { x[i.dataset.ex]=e.target.value; changed(true); });
   $("#comment").oninput = e => { x.comment=e.target.value; changed(true); };
 }
 function counters(code){
@@ -463,8 +483,9 @@ function rowsToSend(){
     const x=d(s.code);
     const r = { code:s.code, name:s.name };
     ATTRS.forEach(a => { r[a.k]=x[a.k]||""; if(a.q) r[a.q.k]=x[a.q.k]||""; });
-    r.notes=x.notes.join(LIST_SEP); r.defects=x.defects.join(", "); r.tastes=x.tastes.join(", ");
-    r.flavorNotes=x.flavors.join(LIST_SEP); r.match=x.match||""; r.comment=x.comment||"";
+    const ex = v => String(v||"").split(/[,;]/).map(t=>t.trim()).filter(Boolean).map(t=>"+"+t);
+    r.notes=x.notes.concat(ex(x.notesExtra)).join(LIST_SEP); r.defects=x.defects.join(", "); r.tastes=x.tastes.join(", ");
+    r.flavorNotes=x.flavors.concat(ex(x.flavorsExtra)).join(LIST_SEP); r.match=x.match||""; r.comment=x.comment||"";
     return r;
   });
 }
@@ -524,57 +545,76 @@ function heat(v){
   const t=(v-1)/4, a=0.12+t*0.68;
   return `<span class="heat" style="background:rgba(176,122,79,${a.toFixed(2)});color:${t>0.6?"#fff":"inherit"}">${v.toFixed(1)}</span>`;
 }
+const TIERS = [
+  {min:0.7, vi:"Chính", en:"Primary", pct:"≥70%", icon:"●"},
+  {min:0.5, vi:"Thứ yếu", en:"Secondary", pct:"≥50%", icon:"○"},
+  {min:0.25, vi:"Hỗ trợ", en:"Supporting", pct:"≥25%", icon:"▪"},
+  {min:0, vi:"Khác", en:"Others", pct:"<25%", icon:"•"}
+];
+const LEVEL_VI = ["", "Rất nhẹ","Nhẹ","Vừa","Rõ","Rất rõ"];
+function intensityLabel(v){ return v==="" ? "" : LEVEL_VI[Math.min(5,Math.max(1,Math.round(v)))]; }
+function noteBlock(title, en, rs, key, intensity){
+  const n = rs.length;
+  // mỗi người tính 1 lần cho mỗi nốt; chọn nốt con thì nhóm cha cũng được tính
+  const tally = {}, extra = {};
+  rs.forEach(r => {
+    const seen = new Set();
+    splitList(r[key]).forEach(p => {
+      if(p.startsWith("+")){ const t=p.slice(1).trim(); if(t) extra[t]=(extra[t]||0)+1; return; }
+      const parts = p.split(SEP);
+      for(let i=1;i<=parts.length;i++) seen.add(parts.slice(0,i).join(SEP));
+    });
+    seen.forEach(p => { tally[p]=(tally[p]||0)+1; });
+  });
+  const items = Object.entries(tally).filter(([p])=>VI[p]).sort((a,b)=> b[1]-a[1] || a[0].split(SEP).length-b[0].split(SEP).length);
+  let h = `<div class="rep-block"><div class="rep-head"><b>${title}</b> <span class="legend">(${en})</span>
+    <span class="rep-int">${intensity===""?"–":intensity.toFixed(1)}<small>${intensityLabel(intensity)}</small></span></div>`;
+  if(!items.length && !Object.keys(extra).length){ return h + `<p class="legend">Chưa có nốt nào được chọn.</p></div>`; }
+  TIERS.forEach((t,ti) => {
+    const max = ti===0 ? Infinity : TIERS[ti-1].min;
+    const grp = items.filter(([,c]) => c/n >= t.min && c/n < (ti===0?Infinity:max));
+    if(!grp.length) return;
+    h += `<div class="tier"><div class="tier-t">${t.icon} ${t.vi} <span class="legend">(${t.en} ${t.pct})</span></div><div class="rchips">` +
+      grp.map(([p,c]) => { const lvl=p.split(SEP).length, cat=p.split(SEP)[0];
+        return `<span class="rchip l${lvl}" style="--c:${WHEEL_COLOR[cat]}" title="${esc(viPath(p))}">${esc(VI[p])}<b>${c}</b></span>`; }).join("") + `</div></div>`;
+  });
+  const ex = Object.entries(extra).sort((a,b)=>b[1]-a[1]);
+  if(ex.length) h += `<div class="rchips" style="margin-top:8px">` + ex.map(([t,c])=>`<span class="rchip free">${esc(t)}${c>1?`<b>${c}</b>`:""}</span>`).join("") + `</div>`;
+  return h + `</div>`;
+}
 function renderResults(rows){
   const out=$("#r-out");
-  if(!rows.length){ out.innerHTML=`<div class="card empty">Event này chưa có phiếu nào.</div>`; return; }
+  if(!rows.length){ out.innerHTML=`<div class="card empty">Sự kiện này chưa có phiếu nào.</div>`; return; }
   const codes=[...new Set(rows.map(r=>r.code))].sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
   const by = c => rows.filter(r=>r.code===c);
   const nameOf = c => (by(c).find(r=>r.name)||{}).name || "";
-  const avg = (rs,k) => { const v=rs.map(r=>+r[k]).filter(n=>n>0); return v.length? v.reduce((a,b)=>a+b,0)/v.length : ""; };
+  const avg = (rs,keys) => { const v=[]; rs.forEach(r=>keys.forEach(k=>{ const x=+r[k]; if(x>0) v.push(x); })); return v.length? v.reduce((a,b)=>a+b,0)/v.length : ""; };
   const cnt = (rs,k,item) => rs.filter(r=>String(r[k]||"").split(", ").includes(item)).length;
-
-  let h = `<div class="card"><h3>Điểm cường độ trung bình</h3><div class="tbl-wrap"><table><thead><tr><th>Mẫu</th><th>Phiếu</th>${ATTRS.map(a=>`<th>${a.n}</th>`).join("")}</tr></thead><tbody>`;
-  codes.forEach(c => { const rs=by(c); h+=`<tr><td><b>${esc(cname(c))}</b> ${esc(nameOf(c))}</td><td>${rs.length}</td>${ATTRS.map(a=>`<td>${heat(avg(rs,a.k))}</td>`).join("")}</tr>`; });
-  h += `</tbody></table></div><p class="legend">Màu càng đậm, cường độ càng rõ. Ô "–" là chưa ai chấm.</p></div>`;
-
-  const block = (title, key, items, bad) => {
-    let b = `<div class="card"><h3>${title}</h3><div class="tbl-wrap"><table><thead><tr><th>Mẫu</th>${items.map(i=>`<th>${esc(i)}</th>`).join("")}</tr></thead><tbody>`;
-    codes.forEach(c => { const rs=by(c); b+=`<tr><td><b>${esc(cname(c))}</b></td>${items.map(i=>{ const n=cnt(rs,key,i); return `<td>${n? `<span class="pill ${bad?"bad":""}">${n}</span>`:"·"}</td>`; }).join("")}</tr>`; });
-    return b + `</tbody></table></div></div>`;
-  };
-  const wheelBlock = (title, key) => {
-    const cats = WHEEL.map(w=>w[0]);
-    let b = `<div class="card"><h3>${title}</h3><p class="legend">Số người chọn ít nhất một nốt trong nhóm, và các nốt cụ thể được chọn nhiều nhất.</p><div class="tbl-wrap"><table><thead><tr><th>Mẫu</th>${cats.map(c=>`<th><span class="cdot" style="background:${WHEEL_COLOR[c]}"></span>${esc(VI[c])}</th>`).join("")}</tr></thead><tbody>`;
-    codes.forEach(c => { const rs=by(c); b+=`<tr><td><b>${esc(cname(c))}</b></td>${cats.map(cat=>{ const n=rs.filter(r=>splitList(r[key]).some(p=>p===cat||p.startsWith(cat+SEP))).length; return `<td>${n?`<span class="pill">${n}</span>`:"·"}</td>`; }).join("")}</tr>`; });
-    b += `</tbody></table></div>`;
-    codes.forEach(c => {
-      const tally = {}; by(c).forEach(r => splitList(r[key]).forEach(p => { tally[p]=(tally[p]||0)+1; }));
-      const top = Object.entries(tally).sort((a,b)=>b[1]-a[1]||b[0].split(SEP).length-a[0].split(SEP).length);
-      if(top.length) b += `<p style="margin:10px 0 2px"><b>${esc(cname(c))}</b> <span class="legend">${esc(nameOf(c))}</span></p><div>` + top.map(([p,n])=>`<span class="pill" style="border-left:3px solid ${WHEEL_COLOR[p.split(SEP)[0]]||"#ccc"}">${esc(viPath(p))} ×${n}</span>`).join("") + `</div>`;
-    });
-    return b + `</div>`;
-  };
-  h += wheelBlock("Nốt hương (Aroma notes)","notes");
-  h += wheelBlock("Nốt vị (Flavor notes)","flavorNotes");
-  h += block("Vị chủ đạo: số người chọn","tastes",TASTES.map(x=>x[0]));
-  h += block("Dấu hiệu lỗi: số người đánh dấu","defects",DEFECTS.map(x=>x[0]),true);
-
-  // Tính chất
-  const qs = ATTRS.filter(a=>a.q);
-  h += `<div class="card"><h3>Tính chất: số người chọn</h3><div class="tbl-wrap"><table><thead><tr><th>Mẫu</th>${qs.map(a=>a.q.opts.map(o=>`<th>${esc(o)}</th>`).join("")).join("")}</tr></thead><tbody>`;
-  codes.forEach(c => { const rs=by(c); h+=`<tr><td><b>${esc(cname(c))}</b></td>${qs.map(a=>a.q.opts.map(o=>{ const n=rs.filter(r=>r[a.q.k]===o).length; return `<td>${n?`<span class="pill ${a.q.bad.includes(o)?"bad":""}">${n}</span>`:"·"}</td>`; }).join("")).join("")}</tr>`; });
-  h += `</tbody></table></div></div>`;
-
-  // Ghi chú
-  h += `<div class="card"><h3>Ghi chú</h3>`;
+  let h = "";
   codes.forEach(c => {
-    const rs=by(c).filter(r=>r.comment||r.match);
-    if(!rs.length) return;
-    h += `<p style="margin:10px 0 4px"><b>${esc(cname(c))}</b> ${esc(nameOf(c))}</p>` + rs.map(r=>`<div class="hint" style="margin:2px 0 6px">• <b>${esc(r.cupper)}</b>${r.match?` <span class="pill">Nốt vị ${esc(r.match.toLowerCase())} hương</span>`:""}${r.comment?` ${esc(r.comment)}`:""}</div>`).join("");
+    const rs = by(c), n = rs.length;
+    h += `<div class="card rep"><div class="rep-title"><span class="rep-no">#${esc(c.slice(1))}</span> <b>${esc(cname(c))}</b>, ${esc(nameOf(c))}<span class="legend" style="margin-left:auto">${n} người cup</span></div>`;
+    h += noteBlock("Hương", "Aroma", rs, "notes", avg(rs,["fragrance","aroma"]));
+    h += noteBlock("Vị", "Flavor", rs, "flavorNotes", avg(rs,["flavor"]));
+    // cường độ các thuộc tính
+    h += `<div class="rep-block"><div class="rep-head"><b>Cường độ trung bình</b></div><div class="ints">` +
+      ATTRS.map(a => { const v=avg(rs,[a.k]); return `<div class="int"><span>${a.n}</span>${heat(v)}</div>`; }).join("") + `</div>`;
+    const tastes = TASTES.map(([t])=>[t,cnt(rs,"tastes",t)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+    const quals = []; ATTRS.filter(a=>a.q).forEach(a=>a.q.opts.forEach(o=>{ const k=rs.filter(r=>r[a.q.k]===o).length; if(k) quals.push([o,k,a.q.bad.includes(o)]); }));
+    const defs = DEFECTS.map(([t])=>[t,cnt(rs,"defects",t)]).filter(x=>x[1]);
+    if(tastes.length) h += `<div class="rline"><span class="legend">Vị chủ đạo:</span> ${tastes.map(([t,k])=>`<span class="pill">${esc(t)} ×${k}</span>`).join("")}</div>`;
+    if(quals.length) h += `<div class="rline"><span class="legend">Tính chất:</span> ${quals.map(([t,k,b])=>`<span class="pill ${b?"bad":""}">${esc(t)} ×${k}</span>`).join("")}</div>`;
+    if(defs.length) h += `<div class="rline"><span class="legend">Dấu hiệu lỗi:</span> ${defs.map(([t,k])=>`<span class="pill bad">${esc(t)} ×${k}</span>`).join("")}</div>`;
+    h += `</div>`;
+    const notes = rs.filter(r=>r.comment||r.match);
+    if(notes.length) h += `<details class="rep-block"><summary class="legend" style="cursor:pointer">Ghi chú của từng người (${notes.length})</summary>` +
+      notes.map(r=>`<div class="hint" style="margin:6px 0">• <b>${esc(r.cupper)}</b>${r.match?` <span class="pill">Vị ${esc(r.match.toLowerCase())} hương</span>`:""}${r.comment?` ${esc(r.comment)}`:""}</div>`).join("") + `</details>`;
+    h += `</div>`;
   });
-  h += `</div>`;
+  h += `<p class="legend" style="text-align:center">Nhóm theo tỉ lệ người chọn: Chính ≥70% · Thứ yếu ≥50% · Hỗ trợ ≥25% · Khác dưới 25%. Chọn nốt con thì nhóm lớn chứa nó cũng được tính.</p>`;
   out.innerHTML = h;
 }
+
 $("#r-csv").onclick = () => {
   if(!lastRows.length) return toast("Bấm Xem kết quả trước");
   const cols=Object.keys(lastRows[0]);
