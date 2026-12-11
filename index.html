@@ -27,7 +27,7 @@ main{max-width:760px;margin:0 auto;padding:16px 14px 120px}
 .card h3{font-size:15px;margin:0 0 10px}
 .hint{color:var(--muted);font-size:13px;margin:2px 0 10px}
 label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input[type=text],textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdfa}
+input[type=text],input[type=password],textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdfa}
 textarea{min-height:76px;resize:vertical}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
 .btn.sec{background:var(--accent-soft);color:var(--brand)}
@@ -136,20 +136,13 @@ thead th{font-size:12px;color:var(--muted);font-weight:600}
   <section id="v-cup">
     <div class="card" id="setup">
       <h2>Bắt đầu cupping</h2>
-      <p class="hint">Chọn sự kiện người chủ trì đã tạo, nhập tên bạn rồi bắt đầu. Phiếu dựa trên SCA CVA Descriptive Form: chỉ mô tả cường độ, không chấm hay – dở.</p>
+      <p class="hint">Chọn sự kiện người chủ trì đã tạo, nhập tên bạn rồi bắt đầu. Chưa thấy sự kiện thì hỏi người chủ trì. Phiếu dựa trên SCA CVA Descriptive Form: chỉ mô tả cường độ, không chấm hay – dở.</p>
       <label class="f" for="ev-sel">Sự kiện</label>
       <select id="ev-sel"><option value="">Đang tải danh sách sự kiện…</option></select>
       <div id="ev-samples" class="hint" style="margin-top:6px"></div>
       <label class="f" for="who">Tên người cup</label>
       <input type="text" id="who" placeholder="Tên của bạn">
       <button class="btn block" id="start" style="margin-top:14px">Bắt đầu cup</button>
-      <details id="manual" style="margin-top:12px">
-        <summary class="legend" style="cursor:pointer">Không thấy sự kiện? Tự nhập</summary>
-        <label class="f" for="ev">Tên sự kiện</label>
-        <input type="text" id="ev" placeholder="VD: Cupping nội bộ 12/2026">
-        <label class="f" for="samples">Các mẫu (mỗi dòng một mẫu)</label>
-        <textarea id="samples" placeholder="Ethiopia Guji&#10;Sơn La Natural&#10;Huế Honey"></textarea>
-      </details>
     </div>
 
     <div id="sheet" class="hide">
@@ -168,9 +161,11 @@ thead th{font-size:12px;color:var(--muted);font-weight:600}
   <section id="v-ketqua" class="hide">
     <div class="card">
       <h2>Kết quả tổng hợp</h2>
-      <p class="hint">Gom phiếu của tất cả người cup trong cùng một event.</p>
+      <p class="hint">Gom phiếu của tất cả người cup trong cùng một sự kiện. Cần mật khẩu của sự kiện đó.</p>
       <label class="f" for="r-ev">Event</label>
-      <select id="r-ev"><option value="">Đang tải danh sách event…</option></select>
+      <select id="r-ev"><option value="">Đang tải danh sách sự kiện…</option></select>
+      <label class="f" for="r-pass">Mật khẩu sự kiện</label>
+      <input type="password" id="r-pass" autocomplete="current-password" placeholder="Hỏi người chủ trì">
       <div style="display:flex;gap:8px;margin-top:10px">
         <button class="btn" id="r-load" style="flex:1">Xem kết quả</button>
         <button class="btn sec" id="r-csv">Tải CSV</button>
@@ -189,7 +184,11 @@ thead th{font-size:12px;color:var(--muted);font-weight:600}
       <input type="text" id="t-ev" placeholder="VD: Cupping nội bộ 12/2026">
       <label class="f" for="t-s">Các mẫu (mỗi dòng một mẫu, theo thứ tự Coffee 1, Coffee 2…)</label>
       <textarea id="t-s" placeholder="Ethiopia Guji&#10;Sơn La Natural&#10;Huế Honey&#10;Lâm Đồng Washed"></textarea>
-      <p class="hint">Tạo lại sự kiện trùng tên sẽ cập nhật danh sách mẫu của sự kiện đó.</p>
+      <label class="f" for="t-evpass">Mật khẩu sự kiện (để xem kết quả, ít nhất 4 ký tự)</label>
+      <input type="text" id="t-evpass" autocomplete="off" placeholder="VD: guji1212">
+      <label class="f" for="t-admin">Mật khẩu quản trị (để được tạo sự kiện)</label>
+      <input type="password" id="t-admin" autocomplete="current-password">
+      <p class="hint">Tạo lại sự kiện trùng tên sẽ cập nhật danh sách mẫu và mật khẩu của sự kiện đó.</p>
       <button class="btn block" id="t-make" style="margin-top:6px">Tạo sự kiện</button>
       <div class="status" id="t-status"></div>
       <div id="t-out" class="hide">
@@ -315,10 +314,9 @@ async function loadEventList(){
     EVENTS = j.events || [];
   }catch(err){ EVENTS = []; }
   const P = readParams();
-  if(P && P.event && !EVENTS.some(e=>e.event===P.event)) EVENTS.unshift({event:P.event, samples:P.samples});
+  fillResultEvents();
   if(!EVENTS.length){
-    sel.innerHTML = `<option value="">Chưa có sự kiện nào</option>`;
-    $("#manual").open = true; showSamples(); return;
+    sel.innerHTML = `<option value="">Chưa có sự kiện nào</option>`; showSamples(); return;
   }
   const want = (P && P.event) || (S && S.event) || "";
   sel.innerHTML = `<option value="">— Chọn sự kiện —</option>` + EVENTS.map(e=>`<option ${e.event===want?"selected":""}>${esc(e.event)}</option>`).join("");
@@ -337,10 +335,8 @@ function initSetup(){
 }
 $("#start").onclick = () => {
   const who=$("#who").value.trim();
-  let ev, names;
-  const manualEv = $("#ev").value.trim(), manualS = $("#samples").value.split("\n").map(x=>x.trim()).filter(Boolean);
-  if($("#manual").open && manualEv){ ev = manualEv; names = manualS; }
-  else { const e = chosenEvent(); if(!e) return toast("Chọn sự kiện"); ev = e.event; names = e.samples; }
+  const e = chosenEvent(); if(!e) return toast("Chọn sự kiện trước khi bắt đầu");
+  const ev = e.event, names = e.samples;
   if(!who) return toast("Nhập tên người cup");
   if(!names.length) return toast("Sự kiện chưa có mẫu nào");
   const changed = !S || S.event!==ev || JSON.stringify(S.samples.map(x=>x.name))!==JSON.stringify(names);
@@ -523,22 +519,21 @@ async function api(params){
   return j;
 }
 let eventsLoaded=false;
-async function loadEvents(){
-  if(eventsLoaded) return;
-  const sel=$("#r-ev");
-  try{
-    const j = await api({action:"events"});
-    eventsLoaded=true;
-    const cur = (S && S.event) || "";
-    sel.innerHTML = j.events.length ? j.events.map(e=>`<option ${e===cur?"selected":""}>${esc(e)}</option>`).join("") : `<option value="">Chưa có event nào</option>`;
-  }catch(err){ sel.innerHTML=`<option value="">Không tải được</option>`; status(err.message,true); }
+function fillResultEvents(){
+  const sel=$("#r-ev"), cur=sel.value || (S && S.event) || "";
+  sel.innerHTML = EVENTS.length ? EVENTS.map(e=>`<option ${e.event===cur?"selected":""}>${esc(e.event)}</option>`).join("") : `<option value="">Chưa có sự kiện nào</option>`;
 }
+async function loadEvents(){ if(!eventsLoaded){ eventsLoaded=true; await loadEventList(); } }
 function status(m,err){ const s=$("#r-status"); s.textContent=m; s.className="status "+(err?"err":"ok"); }
 $("#r-load").onclick = async () => {
-  const ev=$("#r-ev").value; if(!ev) return toast("Chọn event");
+  const ev=$("#r-ev").value, pass=$("#r-pass").value;
+  if(!ev) return toast("Chọn sự kiện"); if(!pass) return toast("Nhập mật khẩu sự kiện");
   status("Đang tải…");
-  try{ const j=await api({action:"results", event:ev}); lastRows=j.rows; status(`${new Set(j.rows.map(r=>r.cupper)).size} người cup · ${j.rows.length} phiếu mẫu`); renderResults(j.rows); }
-  catch(err){ status(err.message,true); }
+  try{
+    const res = await fetch(API, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ action:"results", event:ev, password:pass }) });
+    const j = await res.json(); if(!j.ok) throw new Error(j.error||"Lỗi máy chủ");
+    lastRows=j.rows; status(`${new Set(j.rows.map(r=>r.cupper)).size} người cup · ${j.rows.length} phiếu`); renderResults(j.rows);
+  }catch(err){ status(err.message,true); $("#r-out").innerHTML=""; lastRows=[]; }
 };
 function heat(v){
   if(v===""||v==null||isNaN(v)) return `<span class="heat">–</span>`;
@@ -627,13 +622,15 @@ $("#t-make").onclick = async () => {
   const ev=$("#t-ev").value.trim(), names=$("#t-s").value.split("\n").map(x=>x.trim()).filter(Boolean);
   if(!ev) return toast("Nhập tên sự kiện"); if(!names.length) return toast("Nhập ít nhất 1 mẫu");
   if(names.some(n=>n.includes("|"))) return toast("Tên mẫu không được chứa dấu |");
+  if($("#t-evpass").value.trim().length<4) return toast("Mật khẩu sự kiện cần ít nhất 4 ký tự");
+  if(!$("#t-admin").value) return toast("Nhập mật khẩu quản trị");
   if(!API) return toast("Chưa cấu hình API_URL trong config.js", 3500);
   const btn=$("#t-make"), st=$("#t-status"); btn.disabled=true; btn.textContent="Đang lưu…"; st.textContent="";
   try{
-    const res = await fetch(API, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ action:"createEvent", event:ev, samples:names }) });
+    const res = await fetch(API, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ action:"createEvent", event:ev, samples:names, eventPassword:$("#t-evpass").value.trim(), adminPassword:$("#t-admin").value }) });
     const j = await res.json();
     if(!j.ok) throw new Error(j.error||"Lỗi máy chủ");
-    st.className="status ok"; st.textContent = j.updated ? `Đã cập nhật sự kiện "${ev}".` : `Đã tạo sự kiện "${ev}".`;
+    st.className="status ok"; st.textContent = (j.updated ? `Đã cập nhật sự kiện "${ev}".` : `Đã tạo sự kiện "${ev}".`) + ` Mật khẩu xem kết quả: ${$("#t-evpass").value.trim()}`;
     eventsLoaded=false; loadEventList();
   }catch(err){
     st.className="status err"; st.textContent="Chưa lưu được: "+err.message+". Link Apps Script đang dùng: …"+API.slice(-50,-5)+". Nếu lỗi \"Sai action\", link này đang chạy code cũ."; btn.disabled=false; btn.textContent="Tạo sự kiện"; return;
