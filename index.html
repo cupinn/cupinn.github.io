@@ -116,18 +116,21 @@ thead th{font-size:12px;color:var(--muted);font-weight:600}
   <!-- ===== CUPPING ===== -->
   <section id="v-cup">
     <div class="card" id="setup">
-      <h2>Thông tin phiếu</h2>
-      <p class="hint">Dựa trên SCA CVA Descriptive Form. Chỉ mô tả cường độ, không chấm hay – dở.</p>
-      <label class="f" for="ev">Tên event</label>
-      <input type="text" id="ev" placeholder="VD: Cupping nội bộ 12/2026">
+      <h2>Bắt đầu cupping</h2>
+      <p class="hint">Chọn sự kiện người chủ trì đã tạo, nhập tên bạn rồi bắt đầu. Phiếu dựa trên SCA CVA Descriptive Form: chỉ mô tả cường độ, không chấm hay – dở.</p>
+      <label class="f" for="ev-sel">Sự kiện</label>
+      <select id="ev-sel"><option value="">Đang tải danh sách sự kiện…</option></select>
+      <div id="ev-samples" class="hint" style="margin-top:6px"></div>
       <label class="f" for="who">Tên người cup</label>
       <input type="text" id="who" placeholder="Tên của bạn">
-      <div id="sample-setup">
+      <button class="btn block" id="start" style="margin-top:14px">Bắt đầu cup</button>
+      <details id="manual" style="margin-top:12px">
+        <summary class="legend" style="cursor:pointer">Không thấy sự kiện? Tự nhập</summary>
+        <label class="f" for="ev">Tên sự kiện</label>
+        <input type="text" id="ev" placeholder="VD: Cupping nội bộ 12/2026">
         <label class="f" for="samples">Các mẫu (mỗi dòng một mẫu)</label>
         <textarea id="samples" placeholder="Ethiopia Guji&#10;Sơn La Natural&#10;Huế Honey"></textarea>
-        <p class="hint">Nếu người chủ trì gửi link event, phần này đã được điền sẵn.</p>
-      </div>
-      <button class="btn block" id="start">Bắt đầu cup</button>
+      </details>
     </div>
 
     <div id="sheet" class="hide">
@@ -161,14 +164,17 @@ thead th{font-size:12px;color:var(--muted);font-weight:600}
   <!-- ===== TẠO EVENT ===== -->
   <section id="v-tao" class="hide">
     <div class="card">
-      <h2>Tạo link event</h2>
-      <p class="hint">Người chủ trì nhập tên event và danh sách mẫu, rồi gửi link hoặc cho mọi người quét mã QR. Mọi người sẽ có cùng tên event và cùng thứ tự Coffee 1, Coffee 2… nên kết quả gom lại được.</p>
-      <label class="f" for="t-ev">Tên event</label>
+      <h2>Tạo sự kiện</h2>
+      <p class="hint">Người chủ trì nhập tên sự kiện và danh sách mẫu theo đúng thứ tự trên bàn. Sự kiện được lưu lên bảng chung; mọi người chỉ cần mở web, chọn tên sự kiện và bắt đầu cup.</p>
+      <label class="f" for="t-ev">Tên sự kiện</label>
       <input type="text" id="t-ev" placeholder="VD: Cupping nội bộ 12/2026">
-      <label class="f" for="t-s">Các mẫu (mỗi dòng một mẫu, theo đúng thứ tự trên bàn)</label>
+      <label class="f" for="t-s">Các mẫu (mỗi dòng một mẫu, theo thứ tự Coffee 1, Coffee 2…)</label>
       <textarea id="t-s" placeholder="Ethiopia Guji&#10;Sơn La Natural&#10;Huế Honey&#10;Lâm Đồng Washed"></textarea>
-      <button class="btn block" id="t-make" style="margin-top:12px">Tạo link</button>
+      <p class="hint">Tạo lại sự kiện trùng tên sẽ cập nhật danh sách mẫu của sự kiện đó.</p>
+      <button class="btn block" id="t-make" style="margin-top:6px">Tạo sự kiện</button>
+      <div class="status" id="t-status"></div>
       <div id="t-out" class="hide">
+        <p class="hint" style="margin-top:12px">Gửi link này hoặc cho mọi người quét mã QR:</p>
         <div id="qr"></div>
         <div class="linkbox" id="t-link"></div>
         <div style="display:flex;gap:8px;margin-top:10px">
@@ -282,28 +288,42 @@ function readParams(){
 function samplesFrom(names){ return names.map((n,i)=>({code:"M"+(i+1), name:n})); }
 
 /* ---------- Màn hình nhập thông tin ---------- */
-function initSetup(){
+let EVENTS = [];
+async function loadEventList(){
+  const sel=$("#ev-sel");
+  try{
+    const j = await api({action:"eventlist"});
+    EVENTS = j.events || [];
+  }catch(err){ EVENTS = []; }
   const P = readParams();
-  if(P){
-    const same = S && S.event===P.event && JSON.stringify(S.samples.map(x=>x.name))===JSON.stringify(P.samples);
-    if(!same){
-      const keepName = S ? S.cupper : LS.get("cupinn.name","");
-      S = { event:P.event, cupper:keepName||"", samples:samplesFrom(P.samples), data:{}, cur:0, started:false };
-      save();
-    }
-    $("#sample-setup").classList.add("hide");
-    $("#ev").readOnly = true;
+  if(P && P.event && !EVENTS.some(e=>e.event===P.event)) EVENTS.unshift({event:P.event, samples:P.samples});
+  if(!EVENTS.length){
+    sel.innerHTML = `<option value="">Chưa có sự kiện nào</option>`;
+    $("#manual").open = true; showSamples(); return;
   }
-  if(S){ $("#ev").value=S.event||""; $("#who").value=S.cupper||""; $("#samples").value=(S.samples||[]).map(x=>x.name).join("\n"); }
-  else { $("#who").value = LS.get("cupinn.name",""); }
+  const want = (P && P.event) || (S && S.event) || "";
+  sel.innerHTML = `<option value="">— Chọn sự kiện —</option>` + EVENTS.map(e=>`<option ${e.event===want?"selected":""}>${esc(e.event)}</option>`).join("");
+  showSamples();
+}
+function chosenEvent(){ return EVENTS.find(e=>e.event===$("#ev-sel").value); }
+function showSamples(){
+  const e = chosenEvent();
+  $("#ev-samples").innerHTML = e ? e.samples.map((n,i)=>`<span class="pill">${esc(cname("M"+(i+1)))}: ${esc(n)}</span>`).join("") : "";
+}
+$("#ev-sel").onchange = showSamples;
+function initSetup(){
+  $("#who").value = (S && S.cupper) || LS.get("cupinn.name","");
+  loadEventList();
   if(S && S.started && S.cupper){ showSheet(); }
 }
 $("#start").onclick = () => {
-  const ev=$("#ev").value.trim(), who=$("#who").value.trim();
-  const names = readParams() ? S.samples.map(x=>x.name) : $("#samples").value.split("\n").map(x=>x.trim()).filter(Boolean);
-  if(!ev) return toast("Nhập tên event");
+  const who=$("#who").value.trim();
+  let ev, names;
+  const manualEv = $("#ev").value.trim(), manualS = $("#samples").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if($("#manual").open && manualEv){ ev = manualEv; names = manualS; }
+  else { const e = chosenEvent(); if(!e) return toast("Chọn sự kiện"); ev = e.event; names = e.samples; }
   if(!who) return toast("Nhập tên người cup");
-  if(!names.length) return toast("Nhập ít nhất 1 mẫu");
+  if(!names.length) return toast("Sự kiện chưa có mẫu nào");
   const changed = !S || S.event!==ev || JSON.stringify(S.samples.map(x=>x.name))!==JSON.stringify(names);
   if(changed){ S = { event:ev, cupper:who, samples:samplesFrom(names), data:{}, cur:0 }; }
   S.cupper = who; S.started = true; save(); LS.set("cupinn.name", who);
@@ -563,18 +583,28 @@ $("#r-csv").onclick = () => {
 };
 
 /* ---------- Tạo event ---------- */
-$("#t-make").onclick = () => {
+$("#t-make").onclick = async () => {
   const ev=$("#t-ev").value.trim(), names=$("#t-s").value.split("\n").map(x=>x.trim()).filter(Boolean);
-  if(!ev) return toast("Nhập tên event"); if(!names.length) return toast("Nhập ít nhất 1 mẫu");
+  if(!ev) return toast("Nhập tên sự kiện"); if(!names.length) return toast("Nhập ít nhất 1 mẫu");
   if(names.some(n=>n.includes("|"))) return toast("Tên mẫu không được chứa dấu |");
-  const u = new URL(location.href.split("#")[0].split("?")[0]);
-  u.searchParams.set("e", ev); u.searchParams.set("s", names.join("|")); u.hash="cup";
-  const link=u.toString();
+  if(!API) return toast("Chưa cấu hình API_URL trong config.js", 3500);
+  const btn=$("#t-make"), st=$("#t-status"); btn.disabled=true; btn.textContent="Đang lưu…"; st.textContent="";
+  try{
+    const res = await fetch(API, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ action:"createEvent", event:ev, samples:names }) });
+    const j = await res.json();
+    if(!j.ok) throw new Error(j.error||"Lỗi máy chủ");
+    st.className="status ok"; st.textContent = j.updated ? `Đã cập nhật sự kiện "${ev}".` : `Đã tạo sự kiện "${ev}".`;
+    eventsLoaded=false; loadEventList();
+  }catch(err){
+    st.className="status err"; st.textContent="Chưa lưu được: "+err.message+". Nếu lỗi \"Sai action\", cần cập nhật Apps Script bản mới."; btn.disabled=false; btn.textContent="Tạo sự kiện"; return;
+  }
+  btn.disabled=false; btn.textContent="Tạo sự kiện";
+  const link = location.href.split("#")[0].split("?")[0];
   $("#t-link").textContent=link; $("#t-out").classList.remove("hide");
   $("#qr").innerHTML="";
   if(window.QRCode){ new QRCode($("#qr"), {text:link, width:220, height:220, correctLevel:QRCode.CorrectLevel.L}); }
   $("#t-copy").onclick = () => navigator.clipboard.writeText(link).then(()=>toast("Đã copy link"));
-  $("#t-share").onclick = () => navigator.share ? navigator.share({title:"Cupping: "+ev, url:link}).catch(()=>{}) : navigator.clipboard.writeText(link).then(()=>toast("Đã copy link"));
+  $("#t-share").onclick = () => navigator.share ? navigator.share({title:"Cupping: "+ev, text:`Mở web, chọn sự kiện "${ev}" rồi bắt đầu cup.`, url:link}).catch(()=>{}) : navigator.clipboard.writeText(link).then(()=>toast("Đã copy link"));
 };
 
 initSetup(); route();

@@ -3,6 +3,8 @@
  * Cách cài: xem README.md, mục "Kết nối Google Sheet".
  */
 const SHEET_NAME = 'Data';
+const EVENTS_SHEET = 'Events';
+const EVENT_COLS = ['createdAt','event','samples','active'];
 const COLS = ['updatedAt','event','cupper','deviceId','code','name',
   'fragrance','aroma','flavor','aftertaste','acidity','sweetness','bitterness','body',
   'q_aftertaste','q_acidity','q_bitterness','q_body',
@@ -21,6 +23,27 @@ function sheet_() {
   return sh;
 }
 
+function eventsSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(EVENTS_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(EVENTS_SHEET);
+    sh.getRange(1, 1, sh.getMaxRows(), EVENT_COLS.length).setNumberFormat('@');
+    sh.getRange(1, 1, 1, EVENT_COLS.length).setValues([EVENT_COLS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function eventList_() {
+  const values = eventsSheet_().getDataRange().getValues();
+  values.shift();
+  return values
+    .filter(r => r[1] && String(r[3]).toUpperCase() !== 'FALSE')
+    .map(r => ({ event: String(r[1]), samples: String(r[2] || '').split('|').filter(Boolean), createdAt: String(r[0]) }))
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
@@ -37,6 +60,9 @@ function doGet(e) {
     const values = sh.getDataRange().getValues();
     const head = values.shift();
     const rows = values.map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+    if (p.action === 'eventlist') {
+      return json_({ ok: true, events: eventList_() });
+    }
     if (p.action === 'events') {
       const seen = {};
       rows.forEach(r => {
@@ -44,6 +70,7 @@ function doGet(e) {
         const t = new Date(r.updatedAt).getTime() || 0;
         seen[r.event] = Math.max(seen[r.event] || 0, t);
       });
+      eventList_().forEach(e => { const t = new Date(e.createdAt).getTime() || 0; seen[e.event] = Math.max(seen[e.event] || 0, t); });
       const events = Object.keys(seen).sort((a, b) => seen[b] - seen[a]);
       return json_({ ok: true, events });
     }
@@ -62,6 +89,22 @@ function doPost(e) {
   try {
     lock.waitLock(10000);
     const body = JSON.parse(e.postData.contents);
+    if (body.action === 'createEvent') {
+      const name = clean_(body.event, 120).trim();
+      const samples = (Array.isArray(body.samples) ? body.samples : []).map(x => clean_(x, 80).replace(/\|/g, '/').trim()).filter(Boolean).slice(0, 20);
+      if (!name || !samples.length) return json_({ ok: false, error: 'Thiếu tên sự kiện hoặc danh sách mẫu' });
+      const esh = eventsSheet_();
+      const ev = esh.getDataRange().getValues();
+      const rec = [new Date().toISOString(), name, samples.join('|'), 'TRUE'];
+      for (let i = 1; i < ev.length; i++) {
+        if (String(ev[i][1]) === name) {
+          esh.getRange(i + 1, 1, 1, EVENT_COLS.length).setValues([rec]);
+          return json_({ ok: true, updated: true });
+        }
+      }
+      esh.appendRow(rec);
+      return json_({ ok: true, created: true });
+    }
     if (body.action !== 'submit') return json_({ ok: false, error: 'Sai action' });
     const event = clean_(body.event, 120).trim();
     const cupper = clean_(body.cupper, 80).trim();
